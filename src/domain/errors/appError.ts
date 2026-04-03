@@ -1,6 +1,3 @@
-// ============================================================
-// Domain Error Hierarchy
-// ============================================================
 // Every error in the system extends AppError.
 // - toUserMessage() → Thai text shown to LINE user
 // - toLogObject()   → structured object for logging
@@ -125,6 +122,15 @@ export class ValidationError extends AppError {
       'VALIDATION_EMPTY_NOTE',
       'Transaction note is empty',
       '❌ กรุณาระบุรายละเอียดด้วยค่ะ\nตัวอย่าง: ค่าข้าว 50'
+    );
+  }
+
+  static noteTooLong(length: number): ValidationError {
+    return new ValidationError(
+      'VALIDATION_NOTE_TOO_LONG',
+      `Transaction note is too long: ${length} characters (max 100)`,
+      `❌ รายละเอียดยาวเกินไปค่ะ (${length}/100 ตัวอักษร)\nกรุณาย่อให้สั้นลงหน่อยนะคะ`,
+      { length }
     );
   }
 }

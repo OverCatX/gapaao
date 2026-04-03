@@ -11,6 +11,12 @@ export const MAX_AMOUNT = 10_000_000;
 /** Minimum allowed transaction amount */
 export const MIN_AMOUNT = 0.01;
 
+/** Maximum allowed characters for a transaction note */
+export const MAX_NOTE_LENGTH = 100;
+
+/** Minimum meaningful note length (after trim) */
+export const MIN_NOTE_LENGTH = 1;
+
 // ── Thai Command Keywords ──────────────────────────────────
 
 export const COMMANDS = {

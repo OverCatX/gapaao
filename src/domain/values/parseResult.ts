@@ -1,15 +1,14 @@
-// ============================================================
-// Value Objects: ParseResult & Command
-// ============================================================
 // Value objects are immutable and equality is based on their content.
 
 import type { TransactionType } from '../entities/transaction';
+import type { Money } from './money';
+import type { TransactionNote } from './transactionNote';
 
 /** A successfully parsed transaction from a user message */
 export interface ParsedTransaction {
   type: TransactionType;
-  note: string;
-  amount: number;
+  note: TransactionNote;
+  amount: Money;
 }
 
 /**
