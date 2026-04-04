@@ -1,9 +1,3 @@
-// Immutable, self-validating. Stores amount as integer satangs
-// (×100) internally to eliminate IEEE 754 float precision bugs.
-//
-// e.g.  0.1 + 0.2 in JS = 0.30000000000000004
-//       Money(0.1).add(Money(0.2)).toNumber() = 0.3  ✅
-
 import { ok, err, type Result } from '@/shared/result';
 import { ValidationError } from '@/domain/errors/appError';
 import { MAX_AMOUNT, MIN_AMOUNT } from '@/shared/constants';
