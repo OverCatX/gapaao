@@ -28,6 +28,12 @@ export const COMMANDS = {
   HELP: ['ช่วยเหลือ', 'help', '?', 'วิธีใช้'],
   INCOME_PREFIX: ['รับ', 'ได้', 'รายรับ'],
 
+  /**
+   * Verbs/suffixes that signal income when they appear in a note *before* the amount.
+   * Used by MultiItemParser to detect mixed batches like "แม่ให้ 20000 พ่อให้ 10000".
+   */
+  INCOME_VERBS: ['ให้', 'โอนมา', 'จ่ายมา', 'คืน', 'ส่งมา'],
+
   /** Prefixes that signal a delete/cancel intent */
   DELETE_PREFIX: ['ลบ', 'ยกเลิก', 'เอาออก'],
 

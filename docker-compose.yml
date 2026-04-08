@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:${POSTGRES_IMAGE_TAG:-16-alpine}
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-gapaao}
@@ -22,10 +22,11 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      # Host:container — host side prefers DOCKER_PUBLISH_PORT, then PORT, else 3000
+      - "${DOCKER_PUBLISH_PORT:-${PORT:-3000}}:${DOCKER_APP_PORT:-3000}"
     environment:
-      NODE_ENV: production
-      PORT: "3000"
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${DOCKER_APP_PORT:-3000}
       DATABASE_URL: postgresql://${POSTGRES_USER:-gapaao}:${POSTGRES_PASSWORD:-gapaao}@db:5432/${POSTGRES_DB:-gapaao}?schema=public
       LINE_CHANNEL_ACCESS_TOKEN: ${LINE_CHANNEL_ACCESS_TOKEN}
       LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET}
@@ -35,11 +36,11 @@ services:
       db:
         condition: service_healthy
 
-  # Public URL for LINE webhook: open http://localhost:4040 after start, copy "Forwarding" https URL + /webhook
+  # Public URL for LINE webhook: open http://localhost:${NGROK_INSPECT_PORT:-4040}, copy Forwarding https URL + /webhook
   # Requires NGROK_AUTHTOKEN from https://dashboard.ngrok.com/get-started/your-authtoken
   # Usage: docker compose --profile ngrok up
   ngrok:
-    image: ngrok/ngrok:latest
+    image: ngrok/ngrok:${NGROK_IMAGE_TAG:-latest}
     restart: unless-stopped
     profiles:
       - ngrok
@@ -48,11 +49,12 @@ services:
     command:
       - http
       - --log=stdout
-      - app:3000
+      # Must match app’s listen port *inside* the Docker network (DOCKER_APP_PORT)
+      - app:${DOCKER_APP_PORT:-3000}
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
     ports:
-      - "4040:4040"
+      - "${NGROK_INSPECT_PORT:-4040}:4040"
 
 volumes:
   pgdata:

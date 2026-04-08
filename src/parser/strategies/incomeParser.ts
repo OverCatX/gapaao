@@ -33,6 +33,7 @@ function extractDateHint(keyword: string | undefined): DateHint | undefined {
 
 export class IncomeParser implements ParseStrategy {
   canParse(text: string): boolean {
+    if (/\n/.test(text)) return false;
     return COMMANDS.INCOME_PREFIX.some((prefix) => text.startsWith(prefix));
   }
 

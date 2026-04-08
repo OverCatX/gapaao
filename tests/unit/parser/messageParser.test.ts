@@ -139,6 +139,83 @@ describe('MessageParser (Strategy Chain)', () => {
         expect(r.value.items[1].note.value).toBe('กาแฟ');
       }
     });
+
+    it('น้ำชา 20บาท ตีแบต 200 แดกข้าว 30 — space-separated, บาท suffix, 3 transactions', async () => {
+      const r = await parser.parse('น้ำชา 20บาท ตีแบต 200 แดกข้าว 30');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'batch') {
+        expect(r.value.items).toHaveLength(3);
+        expect(r.value.items[0].note.value).toBe('น้ำชา');
+        expect(r.value.items[0].amount.toNumber()).toBe(20);
+        expect(r.value.items[1].note.value).toBe('ตีแบต');
+        expect(r.value.items[1].amount.toNumber()).toBe(200);
+        expect(r.value.items[2].note.value).toBe('แดกข้าว');
+        expect(r.value.items[2].amount.toNumber()).toBe(30);
+      }
+    });
+
+    it('กินขนม 20 ตีแบต 90 ซื้อน้ำ 10 แม่ให้ 20000 พ่อให้ 10000 เลี้ยงเพื่อน 500 — mixed income+expense', async () => {
+      const r = await parser.parse('กินขนม 20 ตีแบต 90 ซื้อน้ำ 10 แม่ให้ 20000 พ่อให้ 10000 เลี้ยงเพื่อน 500');
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.value.type).toBe('batch');
+      if (r.value.type !== 'batch') return;
+      expect(r.value.items).toHaveLength(6);
+
+      // Expenses
+      expect(r.value.items[0].type).toBe('expense');
+      expect(r.value.items[0].note.value).toBe('กินขนม');
+      expect(r.value.items[0].amount.toNumber()).toBe(20);
+
+      expect(r.value.items[1].type).toBe('expense');
+      expect(r.value.items[1].note.value).toBe('ตีแบต');
+      expect(r.value.items[1].amount.toNumber()).toBe(90);
+
+      expect(r.value.items[2].type).toBe('expense');
+      expect(r.value.items[2].note.value).toBe('ซื้อน้ำ');
+      expect(r.value.items[2].amount.toNumber()).toBe(10);
+
+      // Incomes (ให้ verb in note)
+      expect(r.value.items[3].type).toBe('income');
+      expect(r.value.items[3].note.value).toBe('แม่ให้');
+      expect(r.value.items[3].amount.toNumber()).toBe(20000);
+
+      expect(r.value.items[4].type).toBe('income');
+      expect(r.value.items[4].note.value).toBe('พ่อให้');
+      expect(r.value.items[4].amount.toNumber()).toBe(10000);
+
+      expect(r.value.items[5].type).toBe('expense');
+      expect(r.value.items[5].note.value).toBe('เลี้ยงเพื่อน');
+      expect(r.value.items[5].amount.toNumber()).toBe(500);
+    });
+
+    it('รับ เงินเดือน 15000\\nค่าข้าว 50 — newline mixed with income prefix', async () => {
+      const r = await parser.parse('รับ เงินเดือน 15000\nค่าข้าว 50');
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.value.type).toBe('batch');
+      if (r.value.type !== 'batch') return;
+      expect(r.value.items).toHaveLength(2);
+      expect(r.value.items[0].type).toBe('income');
+      expect(r.value.items[0].note.value).toBe('เงินเดือน');
+      expect(r.value.items[0].amount.toNumber()).toBe(15000);
+      expect(r.value.items[1].type).toBe('expense');
+      expect(r.value.items[1].note.value).toBe('ค่าข้าว');
+      expect(r.value.items[1].amount.toNumber()).toBe(50);
+    });
+
+    it('เพื่อนคืน 500 กินข้าว 100 — คืน = income verb', async () => {
+      const r = await parser.parse('เพื่อนคืน 500 กินข้าว 100');
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.value.type).toBe('batch');
+      if (r.value.type !== 'batch') return;
+      expect(r.value.items).toHaveLength(2);
+      expect(r.value.items[0].type).toBe('income');
+      expect(r.value.items[0].note.value).toBe('เพื่อนคืน');
+      expect(r.value.items[1].type).toBe('expense');
+      expect(r.value.items[1].note.value).toBe('กินข้าว');
+    });
   });
 
   describe('natural language', () => {
@@ -190,6 +267,30 @@ describe('MessageParser (Strategy Chain)', () => {
       const r = await parser.parse('help');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('help');
+    });
+
+    it('ขอดูสรุปหน่อย — contains สรุป, no amount → summary (not AI)', async () => {
+      const r = await parser.parse('ขอดูสรุปหน่อย');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).toBe('summary');
+    });
+
+    it('ขอดูล่าสุดที — contains ล่าสุด → recent', async () => {
+      const r = await parser.parse('ขอดูล่าสุดที');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).toBe('recent');
+    });
+
+    it('ขอวิธีใช้หน่อย — contains วิธีใช้ → help', async () => {
+      const r = await parser.parse('ขอวิธีใช้หน่อย');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).toBe('help');
+    });
+
+    it('จ่ายค่าสรุปงาน — starts with expense verb, no digit: let expense/NL handle, not summary', async () => {
+      const r = await parser.parse('จ่ายค่าสรุปงาน');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).not.toBe('summary');
     });
   });
 
