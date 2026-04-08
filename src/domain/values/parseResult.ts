@@ -9,7 +9,13 @@ export interface ParsedTransaction {
   type: TransactionType;
   note: TransactionNote;
   amount: Money;
+  /** Optional category extracted from #tag syntax */
+  category?: string;
+  /** Optional date offset: 'today' | 'yesterday' | 'tonight' */
+  dateHint?: DateHint;
 }
+
+export type DateHint = 'today' | 'yesterday' | 'tonight';
 
 /**
  * Command — discriminated union of what the user wants to do.
@@ -17,6 +23,9 @@ export interface ParsedTransaction {
  */
 export type Command =
   | { type: 'transaction'; data: ParsedTransaction }
+  | { type: 'batch'; items: ParsedTransaction[] }
+  | { type: 'delete'; note?: TransactionNote; amount?: Money }
+  | { type: 'edit'; note: TransactionNote; newAmount: Money }
   | { type: 'summary' }
   | { type: 'recent' }
   | { type: 'help' }

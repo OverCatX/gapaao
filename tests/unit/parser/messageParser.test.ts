@@ -7,8 +7,8 @@ describe('MessageParser (Strategy Chain)', () => {
   // ── Income ────────────────────────────────────────────────
 
   describe('income messages', () => {
-    it('รับ เงินเดือน 15000 — amount is Money, note is TransactionNote', () => {
-      const r = parser.parse('รับ เงินเดือน 15000');
+    it('รับ เงินเดือน 15000 — amount is Money, note is TransactionNote', async () => {
+      const r = await parser.parse('รับ เงินเดือน 15000');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.type).toBe('income');
@@ -17,8 +17,8 @@ describe('MessageParser (Strategy Chain)', () => {
       }
     });
 
-    it('ได้ โบนัส 5,000 บาท', () => {
-      const r = parser.parse('ได้ โบนัส 5,000 บาท');
+    it('ได้ โบนัส 5,000 บาท', async () => {
+      const r = await parser.parse('ได้ โบนัส 5,000 บาท');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.type).toBe('income');
@@ -30,8 +30,8 @@ describe('MessageParser (Strategy Chain)', () => {
   // ── Expense ───────────────────────────────────────────────
 
   describe('expense messages', () => {
-    it('ค่าข้าว 50', () => {
-      const r = parser.parse('ค่าข้าว 50');
+    it('ค่าข้าว 50', async () => {
+      const r = await parser.parse('ค่าข้าว 50');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.type).toBe('expense');
@@ -40,40 +40,40 @@ describe('MessageParser (Strategy Chain)', () => {
       }
     });
 
-    it('ค่าข้าว 50 บาท', () => {
-      const r = parser.parse('ค่าข้าว 50 บาท');
+    it('ค่าข้าว 50 บาท', async () => {
+      const r = await parser.parse('ค่าข้าว 50 บาท');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.toNumber()).toBe(50);
       }
     });
 
-    it('กาแฟ 45.50', () => {
-      const r = parser.parse('กาแฟ 45.50');
+    it('กาแฟ 45.50', async () => {
+      const r = await parser.parse('กาแฟ 45.50');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.toNumber()).toBe(45.5);
       }
     });
 
-    it('ค่าเช่า 5,000', () => {
-      const r = parser.parse('ค่าเช่า 5,000');
+    it('ค่าเช่า 5,000', async () => {
+      const r = await parser.parse('ค่าเช่า 5,000');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.toNumber()).toBe(5000);
       }
     });
 
-    it('ค่าเช่า 5k', () => {
-      const r = parser.parse('ค่าเช่า 5k');
+    it('ค่าเช่า 5k', async () => {
+      const r = await parser.parse('ค่าเช่า 5k');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.toNumber()).toBe(5000);
       }
     });
 
-    it('50 ค่าข้าว (reversed)', () => {
-      const r = parser.parse('50 ค่าข้าว');
+    it('50 ค่าข้าว (reversed)', async () => {
+      const r = await parser.parse('50 ค่าข้าว');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.type).toBe('expense');
@@ -82,16 +82,16 @@ describe('MessageParser (Strategy Chain)', () => {
       }
     });
 
-    it('ค่าข้าว ๕๐ (Thai digits)', () => {
-      const r = parser.parse('ค่าข้าว ๕๐');
+    it('ค่าข้าว ๕๐ (Thai digits)', async () => {
+      const r = await parser.parse('ค่าข้าว ๕๐');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.toNumber()).toBe(50);
       }
     });
 
-    it('Money.format() works on parsed amount', () => {
-      const r = parser.parse('ค่าเช่า 15000');
+    it('Money.format() works on parsed amount', async () => {
+      const r = await parser.parse('ค่าเช่า 15000');
       expect(r.ok).toBe(true);
       if (r.ok && r.value.type === 'transaction') {
         expect(r.value.data.amount.format()).toBe('15,000');
@@ -100,29 +100,94 @@ describe('MessageParser (Strategy Chain)', () => {
     });
   });
 
+  // ── New patterns ──────────────────────────────────────────
+
+  describe('enhanced expense patterns', () => {
+    it('ค่าข้าว 50 #อาหาร — category tag', async () => {
+      const r = await parser.parse('ค่าข้าว 50 #อาหาร');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'transaction') {
+        expect(r.value.data.category).toBe('อาหาร');
+        expect(r.value.data.amount.toNumber()).toBe(50);
+      }
+    });
+
+    it('ค่าข้าว 50 เมื่อวาน — date hint', async () => {
+      const r = await parser.parse('ค่าข้าว 50 เมื่อวาน');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'transaction') {
+        expect(r.value.data.dateHint).toBe('yesterday');
+      }
+    });
+
+    it('ค่าข้าว 50.- — round-baht shorthand', async () => {
+      const r = await parser.parse('ค่าข้าว 50.-');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'transaction') {
+        expect(r.value.data.amount.toNumber()).toBe(50);
+      }
+    });
+  });
+
+  describe('multi-item batch', () => {
+    it('ค่าข้าว 50\\nกาแฟ 40 — newline separated', async () => {
+      const r = await parser.parse('ค่าข้าว 50\nกาแฟ 40');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'batch') {
+        expect(r.value.items).toHaveLength(2);
+        expect(r.value.items[0].note.value).toBe('ค่าข้าว');
+        expect(r.value.items[1].note.value).toBe('กาแฟ');
+      }
+    });
+  });
+
+  describe('natural language', () => {
+    it('จ่ายค่าข้าว 50 — natural prefix', async () => {
+      const r = await parser.parse('จ่ายค่าข้าว 50');
+      expect(r.ok).toBe(true);
+      if (r.ok && r.value.type === 'transaction') {
+        expect(r.value.data.amount.toNumber()).toBe(50);
+      }
+    });
+  });
+
+  describe('delete / edit', () => {
+    it('ลบ ค่าข้าว — delete by note', async () => {
+      const r = await parser.parse('ลบ ค่าข้าว');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).toBe('delete');
+    });
+
+    it('แก้ ค่าข้าว เป็น 60 — edit', async () => {
+      const r = await parser.parse('แก้ ค่าข้าว เป็น 60');
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value.type).toBe('edit');
+    });
+  });
+
   // ── Commands ──────────────────────────────────────────────
 
   describe('command messages', () => {
-    it('สรุป → summary', () => {
-      const r = parser.parse('สรุป');
+    it('สรุป → summary', async () => {
+      const r = await parser.parse('สรุป');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('summary');
     });
 
-    it('ล่าสุด → recent', () => {
-      const r = parser.parse('ล่าสุด');
+    it('ล่าสุด → recent', async () => {
+      const r = await parser.parse('ล่าสุด');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('recent');
     });
 
-    it('ช่วยเหลือ → help', () => {
-      const r = parser.parse('ช่วยเหลือ');
+    it('ช่วยเหลือ → help', async () => {
+      const r = await parser.parse('ช่วยเหลือ');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('help');
     });
 
-    it('help (English) → help', () => {
-      const r = parser.parse('help');
+    it('help (English) → help', async () => {
+      const r = await parser.parse('help');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('help');
     });
@@ -131,8 +196,8 @@ describe('MessageParser (Strategy Chain)', () => {
   // ── Unknown / Fallback ────────────────────────────────────
 
   describe('unknown messages', () => {
-    it('สวัสดี → unknown', () => {
-      const r = parser.parse('สวัสดี');
+    it('สวัสดี → unknown', async () => {
+      const r = await parser.parse('สวัสดี');
       expect(r.ok).toBe(true);
       if (r.ok) {
         expect(r.value.type).toBe('unknown');
@@ -142,14 +207,14 @@ describe('MessageParser (Strategy Chain)', () => {
       }
     });
 
-    it('empty string → unknown', () => {
-      const r = parser.parse('');
+    it('empty string → unknown', async () => {
+      const r = await parser.parse('');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('unknown');
     });
 
-    it('whitespace only → unknown', () => {
-      const r = parser.parse('   ');
+    it('whitespace only → unknown', async () => {
+      const r = await parser.parse('   ');
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.value.type).toBe('unknown');
     });
@@ -158,8 +223,8 @@ describe('MessageParser (Strategy Chain)', () => {
   // ── Parse Errors ──────────────────────────────────────────
 
   describe('parse error cases', () => {
-    it('รับ เงินเดือน (no amount) → ParseError PARSE_NO_AMOUNT', () => {
-      const r = parser.parse('รับ เงินเดือน');
+    it('รับ เงินเดือน (no amount) → ParseError PARSE_NO_AMOUNT', async () => {
+      const r = await parser.parse('รับ เงินเดือน');
       expect(r.ok).toBe(false);
       if (!r.ok) expect(r.error.code).toBe('PARSE_NO_AMOUNT');
     });

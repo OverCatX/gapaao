@@ -8,6 +8,7 @@ import type { GetRecentTransactionsUseCase } from '../usecases/getRecentTransact
 import { MessageParser } from '@/parser/messageParser';
 import { LOADING_TIME, MESSAGES } from '@/shared/constants';
 import { logger } from '@/shared/logger';
+import type { ParsedTransaction } from '@/domain/values/parseResult';
 
 import { ReplyBuilder } from '@/infrastructure/line/replyBuilder';
 import { UnexpectedError } from '@/domain/errors/appError';
@@ -45,12 +46,11 @@ export class WebhookOrchestrator {
       // 1. Check user state for pending actions (awaiting amount, etc)
       // E.g. const stateResult = await this.userStateRepo.get(userId);
 
-      // 2. Parse message
-      const parseResult = this.messageParser.parse(text);
+      // 2. Parse message (now async — may invoke AI fallback)
+      const parseResult = await this.messageParser.parse(text);
 
       // 3. Route Command
       if (!parseResult.ok) {
-        // Validation Error / parsing error
         await this.messageClient.replyText(replyToken, ReplyBuilder.buildError(parseResult.error));
         return;
       }
@@ -61,15 +61,42 @@ export class WebhookOrchestrator {
         case 'transaction':
           await this.handleTransaction(userId, replyToken, webhookEventId, command.data);
           break;
+
+        case 'batch':
+          await this.handleBatch(userId, replyToken, webhookEventId, command.items);
+          break;
+
+        case 'delete':
+          // Placeholder — delete use-case not yet implemented
+          await this.messageClient.replyText(
+            replyToken,
+            MESSAGES.WEBHOOK.buildDeletePlaceholder({
+              note: command.note?.value,
+              amountFormatted: command.amount?.format(),
+            })
+          );
+          break;
+
+        case 'edit':
+          // Placeholder — edit use-case not yet implemented
+          await this.messageClient.replyText(
+            replyToken,
+            MESSAGES.WEBHOOK.buildEditPlaceholder(command.note.value, command.newAmount.format())
+          );
+          break;
+
         case 'summary':
           await this.handleSummary(userId, replyToken);
           break;
+
         case 'recent':
           await this.handleRecent(userId, replyToken);
           break;
+
         case 'help':
           await this.messageClient.replyText(replyToken, ReplyBuilder.buildHelp());
           break;
+
         case 'unknown':
           await this.messageClient.replyText(
             replyToken,
@@ -103,7 +130,7 @@ export class WebhookOrchestrator {
     userId: string,
     replyToken: string,
     webhookEventId: string,
-    data: any // using any here for quick setup, should be ParsedTransaction
+    data: ParsedTransaction
   ): Promise<void> {
     const result = await this.recordTxUseCase.execute({
       userId,
@@ -118,6 +145,47 @@ export class WebhookOrchestrator {
 
     const text = ReplyBuilder.buildTransactionConfirm(result.value);
     await this.messageClient.replyText(replyToken, text);
+  }
+
+  /**
+   * Handle a batch of transactions from a single message.
+   * Records each item sequentially and replies with a summary.
+   */
+  private async handleBatch(
+    userId: string,
+    replyToken: string,
+    webhookEventId: string,
+    items: ParsedTransaction[]
+  ): Promise<void> {
+    const w = MESSAGES.WEBHOOK;
+    const lines: string[] = [w.BATCH_HEADER(items.length)];
+    let hasError = false;
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      // Use a derived eventId to keep idempotency per item
+      const itemEventId = `${webhookEventId}-${i}`;
+
+      const result = await this.recordTxUseCase.execute({
+        userId,
+        parsedData: item,
+        webhookEventId: itemEventId,
+      });
+
+      if (result.ok) {
+        const prefix = item.type === 'income' ? w.BATCH_PREFIX_INCOME : w.BATCH_PREFIX_EXPENSE;
+        lines.push(w.BATCH_LINE_OK(item.note.value, item.amount.format(), prefix));
+      } else {
+        lines.push(w.BATCH_LINE_ERR(item.note.value, result.error.toUserMessage()));
+        hasError = true;
+      }
+    }
+
+    if (hasError) {
+      lines.push(w.BATCH_PARTIAL_FAILURE);
+    }
+
+    await this.messageClient.replyText(replyToken, lines.join('\n'));
   }
 
   private async handleSummary(userId: string, replyToken: string): Promise<void> {

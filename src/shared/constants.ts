@@ -27,6 +27,45 @@ export const COMMANDS = {
   RECENT: ['ล่าสุด'],
   HELP: ['ช่วยเหลือ', 'help', '?', 'วิธีใช้'],
   INCOME_PREFIX: ['รับ', 'ได้', 'รายรับ'],
+
+  /** Prefixes that signal a delete/cancel intent */
+  DELETE_PREFIX: ['ลบ', 'ยกเลิก', 'เอาออก'],
+
+  /** Prefixes that signal an edit/change intent */
+  EDIT_PREFIX: ['แก้', 'แก้ไข', 'เปลี่ยน'],
+
+  /**
+   * Natural-language expense verb prefixes.
+   * These are stripped before re-parsing as a plain expense.
+   */
+  NATURAL_EXPENSE_PREFIX: ['จ่าย', 'ซื้อ', 'โอน', 'เสีย', 'ใช้จ่าย', 'ใช้'],
+
+  /**
+   * Natural-language filler suffixes.
+   * These are stripped after the amount to clean up the note.
+   */
+  NATURAL_SUFFIX: ['ไป', 'มา', 'เมื่อกี้', 'เมื่อวาน', 'วันนี้', 'เมื่อคืน', 'เมื่อเช้า', 'ตอนเช้า', 'ตอนเย็น'],
+
+  /**
+   * Date-hint keywords mapped to DateHint values.
+   * Matched at the end of a message after the amount.
+   */
+  DATE_HINT_MAP: {
+    เมื่อวาน: 'yesterday',
+    วานนี้: 'yesterday',
+    เมื่อคืน: 'tonight',
+    วันนี้: 'today',
+    เมื่อเช้า: 'today',
+    ตอนเช้า: 'today',
+    ตอนเย็น: 'today',
+    เมื่อกี้: 'today',
+  } as Record<string, 'today' | 'yesterday' | 'tonight'>,
+} as const;
+
+/** LINE webhook copy — separate from MESSAGES to avoid circular refs in builders */
+const WEBHOOK_MSG = {
+  DELETE_HEADER: 'ฟีเจอร์ลบรายการกำลังพัฒนาอยู่ค่ะ',
+  EDIT_HEADER: 'ฟีเจอร์แก้ไขรายการกำลังพัฒนาอยู่ค่ะ',
 } as const;
 
 // ── Thai Reply Messages ────────────────────────────────────
@@ -90,5 +129,29 @@ export const MESSAGES = {
     DB_CONNECTION_FAILED: 'ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้งค่ะ',
     DB_DUPLICATE_EVENT: 'บันทึกแล้วก่อนหน้านี้ค่ะ',
     DB_QUERY_FAILED: 'ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่ค่ะ',
-  }
+  },
+
+  /** LINE webhook orchestrator — user-facing copy */
+  WEBHOOK: {
+    DELETE_PLACEHOLDER_HEADER: WEBHOOK_MSG.DELETE_HEADER,
+    EDIT_PLACEHOLDER_HEADER: WEBHOOK_MSG.EDIT_HEADER,
+
+    buildDeletePlaceholder: (parts: { note?: string; amountFormatted?: string }) => {
+      const lines: string[] = [WEBHOOK_MSG.DELETE_HEADER];
+      if (parts.note !== undefined) lines.push(`รายการ: ${parts.note}`);
+      if (parts.amountFormatted !== undefined) lines.push(`จำนวน: ${parts.amountFormatted} บาท`);
+      return lines.join('\n');
+    },
+
+    buildEditPlaceholder: (note: string, newAmountFormatted: string) =>
+      [WEBHOOK_MSG.EDIT_HEADER, `รายการ: ${note}`, `จำนวนใหม่: ${newAmountFormatted} บาท`].join('\n'),
+
+    BATCH_HEADER: (count: number) => `บันทึก ${count} รายการ:\n`,
+    BATCH_PREFIX_INCOME: 'รับ',
+    BATCH_PREFIX_EXPENSE: 'จ่าย',
+    BATCH_LINE_OK: (note: string, amountFormatted: string, prefix: string) =>
+      `✓ ${note} ${amountFormatted} บาท (${prefix})`,
+    BATCH_LINE_ERR: (note: string, errorMessage: string) => `✗ ${note} — ${errorMessage}`,
+    BATCH_PARTIAL_FAILURE: '\nบางรายการบันทึกไม่สำเร็จค่ะ',
+  },
 } as const;
