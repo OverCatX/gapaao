@@ -14,7 +14,11 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio"
   },
-  "keywords": ["line", "expense-tracker", "thailand"],
+  "keywords": [
+    "line",
+    "expense-tracker",
+    "thailand"
+  ],
   "license": "MIT",
   "dependencies": {
     "@line/bot-sdk": "^9.0.0",
@@ -25,6 +29,7 @@
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "dotenv-expand": "^12.0.3",
     "prisma": "^6.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

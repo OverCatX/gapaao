@@ -8,8 +8,11 @@ declare global {
   var __prismaInstance: PrismaClient | undefined;
 }
 
+import { config } from '@/config';
+
 function createPrismaClient(): PrismaClient {
   return new PrismaClient({
+    datasourceUrl: config.database.url,
     log: [
       { emit: 'event', level: 'query' },
       { emit: 'event', level: 'error' },

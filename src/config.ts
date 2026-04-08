@@ -1,6 +1,8 @@
 import dotenv from 'dotenv';
+import dotenvExpand from 'dotenv-expand';
 
-dotenv.config();
+const envConfig = dotenv.config();
+dotenvExpand.expand(envConfig);
 
 function getEnvVar(name: string, required: boolean = true): string {
   const value = process.env[name];
@@ -16,7 +18,7 @@ export const config = {
     channelSecret: getEnvVar('LINE_CHANNEL_SECRET'),
   },
   database: {
-    url: getEnvVar('DATABASE_URL'),
+    url: process.env.DATABASE_URL || `postgresql://${getEnvVar('DB_USER')}:${getEnvVar('DB_PASSWORD')}@${getEnvVar('DB_HOST')}:${getEnvVar('DB_PORT')}/${getEnvVar('DB_NAME')}?schema=public`,
   },
   server: {
     port: parseInt(process.env.PORT || '3000', 10),
