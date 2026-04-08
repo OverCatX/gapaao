@@ -1,6 +1,4 @@
-// ============================================================
 // Dependency Injection Container
-// ============================================================
 // Manually wires up the application dependencies.
 // In a larger app, we might use a library like Awilix or TSyringe.
 
@@ -9,6 +7,8 @@ import { PrismaTransactionRepository } from '@/infrastructure/database/transacti
 import { PrismaUserStateRepository } from '@/infrastructure/database/userStateRepo';
 import { LineClientWrapper } from '@/infrastructure/line/lineClient';
 import { MessageParser } from '@/parser/messageParser';
+import { GeminiParserAdapter } from '@/infrastructure/ai/geminiParserAdapter';
+import { config } from '@/config';
 
 import { RecordTransactionUseCase } from '@/application/usecases/recordTransaction';
 import { GetSummaryUseCase } from '@/application/usecases/getSummary';
@@ -23,7 +23,13 @@ const userStateRepo = new PrismaUserStateRepository(prisma);
 
 // 2. Infrastructure Services
 const messageClient = new LineClientWrapper();
-const messageParser = new MessageParser();
+
+// AI fallback parser — only active when GEMINI_API_KEY is set
+const aiParser = config.gemini.apiKey
+  ? new GeminiParserAdapter(config.gemini.apiKey, config.gemini.model)
+  : undefined;
+
+const messageParser = new MessageParser(undefined, aiParser);
 
 // 3. Use Cases
 const recordTxUseCase = new RecordTransactionUseCase(transactionRepo);

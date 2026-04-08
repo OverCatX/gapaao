@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gapaao}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gapaao}
+      POSTGRES_DB: ${POSTGRES_DB:-gapaao}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gapaao}:${POSTGRES_PASSWORD:-gapaao}@db:5432/${POSTGRES_DB:-gapaao}?schema=public
+      LINE_CHANNEL_ACCESS_TOKEN: ${LINE_CHANNEL_ACCESS_TOKEN}
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Public URL for LINE webhook: open http://localhost:4040 after start, copy "Forwarding" https URL + /webhook
+  # Requires NGROK_AUTHTOKEN from https://dashboard.ngrok.com/get-started/your-authtoken
+  # Usage: docker compose --profile ngrok up
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    profiles:
+      - ngrok
+    depends_on:
+      - app
+    command:
+      - http
+      - --log=stdout
+      - app:3000
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+    ports:
+      - "4040:4040"
+
+volumes:
+  pgdata:

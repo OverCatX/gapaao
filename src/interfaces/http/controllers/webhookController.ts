@@ -1,6 +1,3 @@
-// ============================================================
-// Webhook Controller (HTTP Layer)
-// ============================================================
 // Handles incoming HTTP requests from LINE.
 
 import { Request, Response, NextFunction } from 'express';
