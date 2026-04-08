@@ -1,3 +1,5 @@
+import { MESSAGES } from '@/shared/constants';
+
 // Every error in the system extends AppError.
 // - toUserMessage() → Thai text shown to LINE user
 // - toLogObject()   → structured object for logging
@@ -65,7 +67,7 @@ export class ParseError extends AppError {
     return new ParseError(
       'PARSE_NO_AMOUNT',
       `No amount found in message: "${text}"`,
-      '❌ กรุณาระบุจำนวนเงินด้วยค่ะ\nตัวอย่าง: ค่าข้าว 50',
+      MESSAGES.ERROR.NO_AMOUNT,
       { text }
     );
   }
@@ -74,7 +76,7 @@ export class ParseError extends AppError {
     return new ParseError(
       'PARSE_NO_NOTE',
       `No note found in message: "${text}"`,
-      '❌ กรุณาระบุรายการด้วยค่ะ\nตัวอย่าง: ค่าข้าว 50',
+      MESSAGES.ERROR.NO_NOTE,
       { text }
     );
   }
@@ -83,7 +85,7 @@ export class ParseError extends AppError {
     return new ParseError(
       'PARSE_INVALID_FORMAT',
       `Cannot parse message: "${text}"`,
-      '❌ ไม่เข้าใจค่ะ ลองพิมพ์: ค่าข้าว 50\nหรือพิมพ์ "ช่วยเหลือ" เพื่อดูคำสั่ง',
+      MESSAGES.ERROR.INVALID_FORMAT,
       { text }
     );
   }
@@ -112,7 +114,7 @@ export class ValidationError extends AppError {
     return new ValidationError(
       'VALIDATION_INVALID_AMOUNT',
       `Invalid amount: ${amount}`,
-      '❌ จำนวนเงินต้องมากกว่า 0 และไม่เกิน 10,000,000 บาทค่ะ',
+      MESSAGES.ERROR.INVALID_AMOUNT,
       { amount }
     );
   }
@@ -121,7 +123,7 @@ export class ValidationError extends AppError {
     return new ValidationError(
       'VALIDATION_EMPTY_NOTE',
       'Transaction note is empty',
-      '❌ กรุณาระบุรายละเอียดด้วยค่ะ\nตัวอย่าง: ค่าข้าว 50'
+      MESSAGES.ERROR.EMPTY_NOTE
     );
   }
 
@@ -129,7 +131,7 @@ export class ValidationError extends AppError {
     return new ValidationError(
       'VALIDATION_NOTE_TOO_LONG',
       `Transaction note is too long: ${length} characters (max 100)`,
-      `❌ รายละเอียดยาวเกินไปค่ะ (${length}/100 ตัวอักษร)\nกรุณาย่อให้สั้นลงหน่อยนะคะ`,
+      MESSAGES.ERROR.NOTE_TOO_LONG(length),
       { length }
     );
   }
@@ -158,7 +160,7 @@ export class DatabaseError extends AppError {
     return new DatabaseError(
       'DB_CONNECTION_FAILED',
       'Database connection failed',
-      '⚠️ ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้งค่ะ',
+      MESSAGES.ERROR.DB_CONNECTION_FAILED,
       { cause: String(cause) }
     );
   }
@@ -171,7 +173,7 @@ export class DatabaseError extends AppError {
     return new DatabaseError(
       'DB_DUPLICATE_EVENT',
       `Duplicate webhook event: ${webhookEventId}`,
-      '✅ บันทึกแล้วก่อนหน้านี้ค่ะ',
+      MESSAGES.ERROR.DB_DUPLICATE_EVENT,
       { webhookEventId }
     );
   }
@@ -180,7 +182,7 @@ export class DatabaseError extends AppError {
     return new DatabaseError(
       'DB_QUERY_FAILED',
       `Database query failed during: ${operation}`,
-      '⚠️ ไม่สามารถดึงข้อมูลได้ กรุณาลองใหม่ค่ะ',
+      MESSAGES.ERROR.DB_QUERY_FAILED,
       { operation, cause: String(cause) }
     );
   }
@@ -243,7 +245,7 @@ export class UnexpectedError extends AppError {
   }
 
   toUserMessage(): string {
-    return '⚠️ เกิดข้อผิดพลาดที่ไม่คาดคิด ทีมงานรับทราบแล้วค่ะ';
+    return MESSAGES.ERROR.UNEXPECTED;
   }
 
   static wrap(cause: unknown, context?: Record<string, unknown>): UnexpectedError {

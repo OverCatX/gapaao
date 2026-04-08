@@ -19,4 +19,9 @@ export interface MessageClient {
    * We can type it as 'any' or 'Record<string, unknown>' here, or define a basic type.
    */
   replyMessages(replyToken: string, messages: any[]): Promise<Result<void, LineApiError>>;
+
+  /**
+   * Show a loading animation in the user's chat for a specified number of seconds (1-60)
+   */
+  showLoading(userId: string, seconds?: number): Promise<Result<void, LineApiError>>;
 }

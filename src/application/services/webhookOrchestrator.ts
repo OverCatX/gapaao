@@ -6,8 +6,13 @@ import type { RecordTransactionUseCase } from '../usecases/recordTransaction';
 import type { GetSummaryUseCase } from '../usecases/getSummary';
 import type { GetRecentTransactionsUseCase } from '../usecases/getRecentTransactions';
 import { MessageParser } from '@/parser/messageParser';
-import { MESSAGES } from '@/shared/constants';
+import { LOADING_TIME, MESSAGES } from '@/shared/constants';
 import { logger } from '@/shared/logger';
+
+import { ReplyBuilder } from '@/infrastructure/line/replyBuilder';
+import { UnexpectedError } from '@/domain/errors/appError';
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export class WebhookOrchestrator {
   constructor(
@@ -29,6 +34,14 @@ export class WebhookOrchestrator {
     webhookEventId: string
   ): Promise<void> {
     try {
+      // 0. Show loading animation immediately
+      await this.messageClient.showLoading(userId, LOADING_TIME).catch(e => {
+        logger.warn('Could not show loading animation', { error: String(e), userId });
+      });
+
+      // 0.1 Artificial Delay for UX (2.5 seconds)
+      await sleep(2500);
+
       // 1. Check user state for pending actions (awaiting amount, etc)
       // E.g. const stateResult = await this.userStateRepo.get(userId);
 
@@ -38,7 +51,7 @@ export class WebhookOrchestrator {
       // 3. Route Command
       if (!parseResult.ok) {
         // Validation Error / parsing error
-        await this.messageClient.replyText(replyToken, parseResult.error.toUserMessage());
+        await this.messageClient.replyText(replyToken, ReplyBuilder.buildError(parseResult.error));
         return;
       }
 
@@ -55,16 +68,19 @@ export class WebhookOrchestrator {
           await this.handleRecent(userId, replyToken);
           break;
         case 'help':
+          await this.messageClient.replyText(replyToken, ReplyBuilder.buildHelp());
+          break;
         case 'unknown':
           await this.messageClient.replyText(
             replyToken,
-            command.type === 'help' ? MESSAGES.HELP : `ไม่เข้าใจคำสั่งค่ะ\n\n${MESSAGES.HELP}`
+            `${MESSAGES.ERROR.UNKNOWN_COMMAND}${ReplyBuilder.buildHelp()}`
           );
           break;
       }
     } catch (e: unknown) {
-      logger.error('Unhandled error in webhook orchestrator', { error: String(e), webhookEventId });
-      await this.messageClient.replyText(replyToken, 'เกิดข้อผิดพลาดของระบบ กรุณาลองใหม่ภายหลังค่ะ');
+      const error = UnexpectedError.wrap(e);
+      logger.error('Unhandled error in webhook orchestrator', { error: error.toLogObject(), webhookEventId });
+      await this.messageClient.replyText(replyToken, error.toUserMessage());
     }
   }
 
@@ -73,7 +89,7 @@ export class WebhookOrchestrator {
    */
   async handleFollow(userId: string, replyToken: string): Promise<void> {
     logger.info('User followed bot', { userId });
-    await this.messageClient.replyText(replyToken, MESSAGES.WELCOME);
+    await this.messageClient.replyText(replyToken, ReplyBuilder.buildWelcome());
   }
 
   /**
@@ -96,14 +112,11 @@ export class WebhookOrchestrator {
     });
 
     if (!result.ok) {
-      await this.messageClient.replyText(replyToken, result.error.toUserMessage());
+      await this.messageClient.replyText(replyToken, ReplyBuilder.buildError(result.error));
       return;
     }
 
-    const tx = result.value;
-    const prefix = tx.type === 'income' ? 'รับ' : 'จ่าย';
-    const text = `✅ บันทึกราย${prefix}สำเร็จ\n📝 ${tx.note.value}\n💰 ${tx.amount.format()} บาท`;
-    
+    const text = ReplyBuilder.buildTransactionConfirm(result.value);
     await this.messageClient.replyText(replyToken, text);
   }
 
@@ -111,25 +124,11 @@ export class WebhookOrchestrator {
     const result = await this.getSummaryUseCase.execute({ userId });
 
     if (!result.ok) {
-      await this.messageClient.replyText(replyToken, result.error.toUserMessage());
+      await this.messageClient.replyText(replyToken, ReplyBuilder.buildError(result.error));
       return;
     }
 
-    const sum = result.value;
-    
-    if (sum.count === 0) {
-      await this.messageClient.replyText(replyToken, MESSAGES.NO_TRANSACTIONS);
-      return;
-    }
-
-    const text = [
-      `📊 สรุปเดือน ${sum.month}/${sum.year}`,
-      `รายรับ: ${sum.totalIncome.format()} บ.`,
-      `รายจ่าย: ${sum.totalExpense.format()} บ.`,
-      `คงเหลือ: ${sum.balance.format()} บ.`,
-      `รวม: ${sum.count} รายการ`
-    ].join('\n');
-
+    const text = ReplyBuilder.buildSummary(result.value);
     await this.messageClient.replyText(replyToken, text);
   }
 
@@ -137,23 +136,11 @@ export class WebhookOrchestrator {
     const result = await this.getRecentUseCase.execute({ userId });
 
     if (!result.ok) {
-      await this.messageClient.replyText(replyToken, result.error.toUserMessage());
+      await this.messageClient.replyText(replyToken, ReplyBuilder.buildError(result.error));
       return;
     }
 
-    const list = result.value;
-
-    if (list.length === 0) {
-      await this.messageClient.replyText(replyToken, MESSAGES.NO_TRANSACTIONS);
-      return;
-    }
-
-    const lines = list.map(tx => {
-      const type = tx.type === 'income' ? '🟢' : '🔴';
-      return `${type} ${tx.amount.format()} | ${tx.note.truncate(15)}`;
-    });
-
-    const text = `📋 5 รายการล่าสุด\n\n${lines.join('\n')}`;
+    const text = ReplyBuilder.buildRecentList(result.value);
     await this.messageClient.replyText(replyToken, text);
   }
 }
