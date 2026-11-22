@@ -1,0 +1,17 @@
+name: e5a_few_shot
+description: Tiered pipeline with a few-shot prompt.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: cache
+  - kind: vector
+    threshold: 0.85
+    neighbours: 5
+    embedding:
+      provider: hashing
+      dimensions: 512
+  - kind: llm
+    model: gpt-4o-mini
+    prompt: few_shot
+    few_shot_examples: 8
+    output: json_schema

@@ -1,0 +1,9 @@
+name: e1_regex_llm
+description: Regex for fixed patterns, LLM for the rest.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: llm
+    model: gpt-4o-mini
+    prompt: zero_shot
+    output: json_schema

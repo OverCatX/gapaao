@@ -1,0 +1,7 @@
+name: e0_llm_only
+description: Baseline. Every message goes to the LLM.
+stages:
+  - kind: llm
+    model: gpt-4o-mini
+    prompt: zero_shot
+    output: json_schema

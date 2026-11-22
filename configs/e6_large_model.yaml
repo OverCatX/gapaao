@@ -1,0 +1,16 @@
+name: e6_large_model
+description: Tiered pipeline with a larger model as the fallback.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: cache
+  - kind: vector
+    threshold: 0.85
+    neighbours: 5
+    embedding:
+      provider: hashing
+      dimensions: 512
+  - kind: llm
+    model: gpt-4o
+    prompt: zero_shot
+    output: json_schema

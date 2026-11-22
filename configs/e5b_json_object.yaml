@@ -1,0 +1,16 @@
+name: e5b_json_object
+description: Tiered pipeline with plain JSON mode instead of a strict schema.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: cache
+  - kind: vector
+    threshold: 0.85
+    neighbours: 5
+    embedding:
+      provider: hashing
+      dimensions: 512
+  - kind: llm
+    model: gpt-4o-mini
+    prompt: zero_shot
+    output: json_object
