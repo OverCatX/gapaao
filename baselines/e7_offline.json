@@ -1,0 +1,300 @@
+{
+  "config_name": "e7_offline",
+  "data": {
+    "split": "dev",
+    "dataset_version": "cf5f8937b417",
+    "examples_split": "train",
+    "examples_version": "08ddb34dc1e4"
+  },
+  "metrics": {
+    "example_count": 30,
+    "gold_transaction_count": 29,
+    "predicted_transaction_count": 25,
+    "record_exact_match": 0.8333333333333334,
+    "field_recall": {
+      "amount": 0.8620689655172413,
+      "category": 0.8620689655172413,
+      "type": 0.8620689655172413,
+      "item": 0.8620689655172413
+    },
+    "field_precision": {
+      "amount": 1.0,
+      "category": 1.0,
+      "type": 1.0,
+      "item": 1.0
+    },
+    "category_macro_f1": 0.9409090909090908,
+    "category_scores": {
+      "food": {
+        "support": 12,
+        "predicted": 10,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091
+      },
+      "transport": {
+        "support": 4,
+        "predicted": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "shopping": {
+        "support": 2,
+        "predicted": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "bills": {
+        "support": 3,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      "housing": {
+        "support": 1,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "health": {
+        "support": 1,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "entertainment": {
+        "support": 2,
+        "predicted": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "education": {
+        "support": 1,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "salary": {
+        "support": 2,
+        "predicted": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "gift": {
+        "support": 1,
+        "predicted": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "resolution_rate": 0.8333333333333334,
+    "coverage": {
+      "regex": 0.8333333333333334,
+      "cache": 0.0,
+      "vector": 0.0,
+      "unresolved": 0.16666666666666666
+    },
+    "stages": [
+      {
+        "name": "regex",
+        "attempts": 30,
+        "outcomes": {
+          "accepted": 25,
+          "below_threshold": 2,
+          "invalid": 0,
+          "abstained": 3,
+          "failed": 0
+        },
+        "decided": 25,
+        "precision": 1.0,
+        "latency": {
+          "p50_ms": 0.07150500027819362,
+          "p95_ms": 0.11551470001904818,
+          "p99_ms": 0.16866676997779
+        }
+      },
+      {
+        "name": "cache",
+        "attempts": 5,
+        "outcomes": {
+          "accepted": 0,
+          "below_threshold": 0,
+          "invalid": 0,
+          "abstained": 5,
+          "failed": 0
+        },
+        "decided": 0,
+        "precision": null,
+        "latency": {
+          "p50_ms": 0.006025000402587466,
+          "p95_ms": 0.008083999910013517,
+          "p99_ms": 0.008233599855884677
+        }
+      },
+      {
+        "name": "vector",
+        "attempts": 5,
+        "outcomes": {
+          "accepted": 0,
+          "below_threshold": 0,
+          "invalid": 0,
+          "abstained": 5,
+          "failed": 0
+        },
+        "decided": 0,
+        "precision": null,
+        "latency": {
+          "p50_ms": 0.03043100014110678,
+          "p95_ms": 0.05661619989041355,
+          "p99_ms": 0.061660839874093654
+        }
+      }
+    ],
+    "latency": {
+      "p50_ms": 0.07268600029419758,
+      "p95_ms": 0.14462625019859843,
+      "p99_ms": 0.17692133011678382
+    },
+    "usage": {
+      "total": {
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "embedding_tokens": 0
+      },
+      "per_example": {
+        "llm_calls": 0.0,
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "embedding_tokens": 0.0
+      },
+      "llm_call_rate": 0.0
+    },
+    "llm": {
+      "stage": "llm",
+      "attempts": 0,
+      "calls_per_attempt": null,
+      "invalid_rate": null,
+      "failed_rate": null,
+      "error_rate": null
+    },
+    "confusion_matrix": {
+      "food": {
+        "food": 10
+      },
+      "transport": {
+        "transport": 4
+      },
+      "shopping": {
+        "shopping": 2
+      },
+      "bills": {
+        "bills": 1
+      },
+      "housing": {
+        "housing": 1
+      },
+      "health": {
+        "health": 1
+      },
+      "entertainment": {
+        "entertainment": 2
+      },
+      "education": {
+        "education": 1
+      },
+      "salary": {
+        "salary": 2
+      },
+      "gift": {
+        "gift": 1
+      }
+    },
+    "tags": {
+      "amount_first": {
+        "example_count": 2,
+        "record_exact_match": 1.0
+      },
+      "comma": {
+        "example_count": 3,
+        "record_exact_match": 1.0
+      },
+      "conversational": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "currency_symbol": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "currency_word": {
+        "example_count": 2,
+        "record_exact_match": 1.0
+      },
+      "decimal": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "emoji": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "english": {
+        "example_count": 3,
+        "record_exact_match": 1.0
+      },
+      "income": {
+        "example_count": 2,
+        "record_exact_match": 1.0
+      },
+      "k_suffix": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "multi_item": {
+        "example_count": 2,
+        "record_exact_match": 0.0
+      },
+      "no_amount": {
+        "example_count": 1,
+        "record_exact_match": 0.0
+      },
+      "non_financial": {
+        "example_count": 2,
+        "record_exact_match": 0.0
+      },
+      "number_words": {
+        "example_count": 2,
+        "record_exact_match": 1.0
+      },
+      "quantity_price": {
+        "example_count": 2,
+        "record_exact_match": 1.0
+      },
+      "thai_digits": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      },
+      "time": {
+        "example_count": 1,
+        "record_exact_match": 0.0
+      },
+      "typo": {
+        "example_count": 1,
+        "record_exact_match": 1.0
+      }
+    },
+    "cost_usd_total": null,
+    "cost_usd_per_1k": null,
+    "prices_as_of": null
+  }
+}

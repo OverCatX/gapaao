@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run mypy
+      - run: uv run pytest --cov=baanbanchi --cov-report=term-missing
+
+  regression:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Replay recorded runs against committed baselines
+        shell: bash
+        run: |
+          shopt -s nullglob
+          baselines=(baselines/*.json)
+          if [ ${#baselines[@]} -eq 0 ]; then
+            echo "::notice::No baselines committed yet; see README to create one."
+            exit 0
+          fi
+          for baseline in "${baselines[@]}"; do
+            name=$(basename "$baseline" .json)
+            uv run bb eval --config "configs/$name.yaml" --split dev --llm replay \
+              --baseline "$baseline" --runs-dir "$RUNNER_TEMP/runs"
+          done
