@@ -1,0 +1,30 @@
+{"id": "dev-001", "text": "ข้าวผัดกะเพรา 60", "transactions": [{"item": "ข้าวผัดกะเพรา", "amount_satang": 6000, "category": "food", "type": "expense"}], "tags": []}
+{"id": "dev-002", "text": "ค่าข้าว ห้าสิบ", "transactions": [{"item": "ค่าข้าว", "amount_satang": 5000, "category": "food", "type": "expense"}], "tags": ["number_words"]}
+{"id": "dev-003", "text": "กาแฟเย็น ๔๕", "transactions": [{"item": "กาแฟเย็น", "amount_satang": 4500, "category": "food", "type": "expense"}], "tags": ["thai_digits"]}
+{"id": "dev-004", "text": "ชานม 2 แก้ว แก้วละ 55", "transactions": [{"item": "ชานม", "amount_satang": 11000, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
+{"id": "dev-005", "text": "ค่าห้อง 6.5k", "transactions": [{"item": "ค่าห้อง", "amount_satang": 650000, "category": "housing", "type": "expense"}], "tags": ["k_suffix"]}
+{"id": "dev-006", "text": "grab ไปมหาลัย 132", "transactions": [{"item": "grab ไปมหาลัย", "amount_satang": 13200, "category": "transport", "type": "expense"}], "tags": ["english"]}
+{"id": "dev-007", "text": "mrt 42 บาท", "transactions": [{"item": "mrt", "amount_satang": 4200, "category": "transport", "type": "expense"}], "tags": ["english", "currency_word"]}
+{"id": "dev-008", "text": "ค่าไฟเดือนนี้ 1,480.50", "transactions": [{"item": "ค่าไฟเดือนนี้", "amount_satang": 148050, "category": "bills", "type": "expense"}], "tags": ["comma", "decimal"]}
+{"id": "dev-009", "text": "ข้าว 45 กาแฟ 50", "transactions": [{"item": "ข้าว", "amount_satang": 4500, "category": "food", "type": "expense"}, {"item": "กาแฟ", "amount_satang": 5000, "category": "food", "type": "expense"}], "tags": ["multi_item"]}
+{"id": "dev-010", "text": "รับ ค่าสอนพิเศษ 800", "transactions": [{"item": "ค่าสอนพิเศษ", "amount_satang": 80000, "category": "salary", "type": "income"}], "tags": ["income"]}
+{"id": "dev-011", "text": "ยาแก้แพ้ 120", "transactions": [{"item": "ยาแก้แพ้", "amount_satang": 12000, "category": "health", "type": "expense"}], "tags": []}
+{"id": "dev-012", "text": "ตั๋วคอนเสิร์ต 2500", "transactions": [{"item": "ตั๋วคอนเสิร์ต", "amount_satang": 250000, "category": "entertainment", "type": "expense"}], "tags": []}
+{"id": "dev-013", "text": "ค่าเทอม 25,000", "transactions": [{"item": "ค่าเทอม", "amount_satang": 2500000, "category": "education", "type": "expense"}], "tags": ["comma"]}
+{"id": "dev-014", "text": "ซื้อกางเกง 450", "transactions": [{"item": "ซื้อกางเกง", "amount_satang": 45000, "category": "shopping", "type": "expense"}], "tags": []}
+{"id": "dev-015", "text": "ข้าวไข่เจียว 40 บ.", "transactions": [{"item": "ข้าวไข่เจียว", "amount_satang": 4000, "category": "food", "type": "expense"}], "tags": ["currency_word"]}
+{"id": "dev-016", "text": "฿89 ค่าส่งของ", "transactions": [{"item": "ค่าส่งของ", "amount_satang": 8900, "category": "shopping", "type": "expense"}], "tags": ["currency_symbol", "amount_first"]}
+{"id": "dev-017", "text": "150 ค่ารถ", "transactions": [{"item": "ค่ารถ", "amount_satang": 15000, "category": "transport", "type": "expense"}], "tags": ["amount_first"]}
+{"id": "dev-018", "text": "ค่ากาแฟ ยี่สิบห้า", "transactions": [{"item": "ค่ากาแฟ", "amount_satang": 2500, "category": "food", "type": "expense"}], "tags": ["number_words"]}
+{"id": "dev-019", "text": "เมื่อเช้ากินข้าวไป 65", "transactions": [{"item": "กินข้าว", "amount_satang": 6500, "category": "food", "type": "expense"}], "tags": ["conversational"]}
+{"id": "dev-020", "text": "ซื้อหมูกระทะ 2 ชุด ชุดละ 299", "transactions": [{"item": "ซื้อหมูกระทะ", "amount_satang": 59800, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
+{"id": "dev-021", "text": "ค่าโทร 299 ค่าเน็ต 499", "transactions": [{"item": "ค่าโทร", "amount_satang": 29900, "category": "bills", "type": "expense"}, {"item": "ค่าเน็ต", "amount_satang": 49900, "category": "bills", "type": "expense"}], "tags": ["multi_item"]}
+{"id": "dev-022", "text": "ได้เงินเดือน 18,500", "transactions": [{"item": "เงินเดือน", "amount_satang": 1850000, "category": "salary", "type": "income"}], "tags": ["income", "comma"]}
+{"id": "dev-023", "text": "ให้แม่ 2000", "transactions": [{"item": "ให้แม่", "amount_satang": 200000, "category": "gift", "type": "expense"}], "tags": []}
+{"id": "dev-024", "text": "spotify 149", "transactions": [{"item": "spotify", "amount_satang": 14900, "category": "entertainment", "type": "expense"}], "tags": ["english"]}
+{"id": "dev-025", "text": "ขนมจีน 50 😋", "transactions": [{"item": "ขนมจีน", "amount_satang": 5000, "category": "food", "type": "expense"}], "tags": ["emoji"]}
+{"id": "dev-026", "text": "สวัสดีครับ", "transactions": [], "tags": ["non_financial"]}
+{"id": "dev-027", "text": "พรุ่งนี้ประชุม 10 โมง", "transactions": [], "tags": ["non_financial", "time"]}
+{"id": "dev-028", "text": "ค่าตัดผม", "transactions": [], "tags": ["no_amount"]}
+{"id": "dev-029", "text": "ข้าวเหนียวหมุปิ้ง 30", "transactions": [{"item": "ข้าวเหนียวหมุปิ้ง", "amount_satang": 3000, "category": "food", "type": "expense"}], "tags": ["typo"]}
+{"id": "dev-030", "text": "ค่าที่จอดรถ 40", "transactions": [{"item": "ค่าที่จอดรถ", "amount_satang": 4000, "category": "transport", "type": "expense"}], "tags": []}

@@ -1,0 +1,30 @@
+{"id": "test-001", "text": "ข้าวหมูแดง 55", "transactions": [{"item": "ข้าวหมูแดง", "amount_satang": 5500, "category": "food", "type": "expense"}], "tags": []}
+{"id": "test-002", "text": "ค่าข้าว สามร้อย", "transactions": [{"item": "ค่าข้าว", "amount_satang": 30000, "category": "food", "type": "expense"}], "tags": ["number_words"]}
+{"id": "test-003", "text": "ชาเขียว ๓๕ บาท", "transactions": [{"item": "ชาเขียว", "amount_satang": 3500, "category": "food", "type": "expense"}], "tags": ["thai_digits", "currency_word"]}
+{"id": "test-004", "text": "โดนัท 3 ชิ้น ชิ้นละ 25", "transactions": [{"item": "โดนัท", "amount_satang": 7500, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
+{"id": "test-005", "text": "ค่าคอนโด 7.5k", "transactions": [{"item": "ค่าคอนโด", "amount_satang": 750000, "category": "housing", "type": "expense"}], "tags": ["k_suffix"]}
+{"id": "test-006", "text": "bolt 76", "transactions": [{"item": "bolt", "amount_satang": 7600, "category": "transport", "type": "expense"}], "tags": ["english"]}
+{"id": "test-007", "text": "ค่าน้ำมัน 800 บาท", "transactions": [{"item": "ค่าน้ำมัน", "amount_satang": 80000, "category": "transport", "type": "expense"}], "tags": ["currency_word"]}
+{"id": "test-008", "text": "ค่าน้ำประปา 312.50", "transactions": [{"item": "ค่าน้ำประปา", "amount_satang": 31250, "category": "bills", "type": "expense"}], "tags": ["decimal"]}
+{"id": "test-009", "text": "ข้าว 60 ชาไทย 45", "transactions": [{"item": "ข้าว", "amount_satang": 6000, "category": "food", "type": "expense"}, {"item": "ชาไทย", "amount_satang": 4500, "category": "food", "type": "expense"}], "tags": ["multi_item"]}
+{"id": "test-010", "text": "รับ เงินโอนจากพ่อ 3000", "transactions": [{"item": "เงินโอนจากพ่อ", "amount_satang": 300000, "category": "gift", "type": "income"}], "tags": ["income"]}
+{"id": "test-011", "text": "ค่าหมอคลินิก 650", "transactions": [{"item": "ค่าหมอคลินิก", "amount_satang": 65000, "category": "health", "type": "expense"}], "tags": []}
+{"id": "test-012", "text": "ดูหนังกับแฟน 480", "transactions": [{"item": "ดูหนังกับแฟน", "amount_satang": 48000, "category": "entertainment", "type": "expense"}], "tags": []}
+{"id": "test-013", "text": "ซื้อชีทสรุป 120", "transactions": [{"item": "ซื้อชีทสรุป", "amount_satang": 12000, "category": "education", "type": "expense"}], "tags": []}
+{"id": "test-014", "text": "ลิปสติก 299", "transactions": [{"item": "ลิปสติก", "amount_satang": 29900, "category": "shopping", "type": "expense"}], "tags": []}
+{"id": "test-015", "text": "ผัดไทย 70 บ.", "transactions": [{"item": "ผัดไทย", "amount_satang": 7000, "category": "food", "type": "expense"}], "tags": ["currency_word"]}
+{"id": "test-016", "text": "฿1,200 ค่าเรียนว่ายน้ำ", "transactions": [{"item": "ค่าเรียนว่ายน้ำ", "amount_satang": 120000, "category": "education", "type": "expense"}], "tags": ["currency_symbol", "amount_first", "comma"]}
+{"id": "test-017", "text": "35 ค่าเรือ", "transactions": [{"item": "ค่าเรือ", "amount_satang": 3500, "category": "transport", "type": "expense"}], "tags": ["amount_first"]}
+{"id": "test-018", "text": "ขนม สิบห้า", "transactions": [{"item": "ขนม", "amount_satang": 1500, "category": "food", "type": "expense"}], "tags": ["number_words"]}
+{"id": "test-019", "text": "เมื่อกี้จ่ายค่าแท็กซี่ไป 180", "transactions": [{"item": "ค่าแท็กซี่", "amount_satang": 18000, "category": "transport", "type": "expense"}], "tags": ["conversational"]}
+{"id": "test-020", "text": "เบียร์ 4 ขวด ขวดละ 65", "transactions": [{"item": "เบียร์", "amount_satang": 26000, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
+{"id": "test-021", "text": "ค่าไฟ 900 ค่าน้ำ 150", "transactions": [{"item": "ค่าไฟ", "amount_satang": 90000, "category": "bills", "type": "expense"}, {"item": "ค่าน้ำ", "amount_satang": 15000, "category": "bills", "type": "expense"}], "tags": ["multi_item"]}
+{"id": "test-022", "text": "ได้ค่าโอที 2,400", "transactions": [{"item": "ค่าโอที", "amount_satang": 240000, "category": "salary", "type": "income"}], "tags": ["income", "comma"]}
+{"id": "test-023", "text": "ใส่ซองงานแต่ง 500", "transactions": [{"item": "ใส่ซองงานแต่ง", "amount_satang": 50000, "category": "gift", "type": "expense"}], "tags": []}
+{"id": "test-024", "text": "youtube premium 179", "transactions": [{"item": "youtube premium", "amount_satang": 17900, "category": "entertainment", "type": "expense"}], "tags": ["english"]}
+{"id": "test-025", "text": "ไอติม 25 🍦", "transactions": [{"item": "ไอติม", "amount_satang": 2500, "category": "food", "type": "expense"}], "tags": ["emoji"]}
+{"id": "test-026", "text": "ขอบคุณมากครับ", "transactions": [], "tags": ["non_financial"]}
+{"id": "test-027", "text": "ส่งงานวันที่ 5", "transactions": [], "tags": ["non_financial", "date"]}
+{"id": "test-028", "text": "ค่าเช่า", "transactions": [], "tags": ["no_amount"]}
+{"id": "test-029", "text": "ชาเยน 35", "transactions": [{"item": "ชาเยน", "amount_satang": 3500, "category": "food", "type": "expense"}], "tags": ["typo"]}
+{"id": "test-030", "text": "ซื้อแบตสำรอง 690", "transactions": [{"item": "ซื้อแบตสำรอง", "amount_satang": 69000, "category": "shopping", "type": "expense"}], "tags": []}

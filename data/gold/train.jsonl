@@ -1,0 +1,40 @@
+{"id": "train-001", "text": "ค่าข้าว 50", "transactions": [{"item": "ค่าข้าว", "amount_satang": 5000, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-002", "text": "กาแฟ 45", "transactions": [{"item": "กาแฟ", "amount_satang": 4500, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-003", "text": "ชานมไข่มุก 65 บาท", "transactions": [{"item": "ชานมไข่มุก", "amount_satang": 6500, "category": "food", "type": "expense"}], "tags": ["currency_word"]}
+{"id": "train-004", "text": "ก๋วยเตี๋ยว 60", "transactions": [{"item": "ก๋วยเตี๋ยว", "amount_satang": 6000, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-005", "text": "ส้มตำไก่ย่าง 120", "transactions": [{"item": "ส้มตำไก่ย่าง", "amount_satang": 12000, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-006", "text": "ขนมเซเว่น 35", "transactions": [{"item": "ขนมเซเว่น", "amount_satang": 3500, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-007", "text": "ข้าวมันไก่ 55", "transactions": [{"item": "ข้าวมันไก่", "amount_satang": 5500, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-008", "text": "ชาบู 399", "transactions": [{"item": "ชาบู", "amount_satang": 39900, "category": "food", "type": "expense"}], "tags": []}
+{"id": "train-009", "text": "แท็กซี่ 120", "transactions": [{"item": "แท็กซี่", "amount_satang": 12000, "category": "transport", "type": "expense"}], "tags": []}
+{"id": "train-010", "text": "grab 89", "transactions": [{"item": "grab", "amount_satang": 8900, "category": "transport", "type": "expense"}], "tags": ["english"]}
+{"id": "train-011", "text": "bts 47", "transactions": [{"item": "bts", "amount_satang": 4700, "category": "transport", "type": "expense"}], "tags": ["english"]}
+{"id": "train-012", "text": "เติมน้ำมัน 1,000", "transactions": [{"item": "เติมน้ำมัน", "amount_satang": 100000, "category": "transport", "type": "expense"}], "tags": ["comma"]}
+{"id": "train-013", "text": "วินมอไซค์ 20", "transactions": [{"item": "วินมอไซค์", "amount_satang": 2000, "category": "transport", "type": "expense"}], "tags": []}
+{"id": "train-014", "text": "ทางด่วน 50", "transactions": [{"item": "ทางด่วน", "amount_satang": 5000, "category": "transport", "type": "expense"}], "tags": []}
+{"id": "train-015", "text": "ค่าไฟ 1,250", "transactions": [{"item": "ค่าไฟ", "amount_satang": 125000, "category": "bills", "type": "expense"}], "tags": ["comma"]}
+{"id": "train-016", "text": "ค่าน้ำ 180", "transactions": [{"item": "ค่าน้ำ", "amount_satang": 18000, "category": "bills", "type": "expense"}], "tags": []}
+{"id": "train-017", "text": "ค่าเน็ต 599", "transactions": [{"item": "ค่าเน็ต", "amount_satang": 59900, "category": "bills", "type": "expense"}], "tags": []}
+{"id": "train-018", "text": "ค่าโทรศัพท์ 399", "transactions": [{"item": "ค่าโทรศัพท์", "amount_satang": 39900, "category": "bills", "type": "expense"}], "tags": []}
+{"id": "train-019", "text": "ค่าเช่าห้อง 4500", "transactions": [{"item": "ค่าเช่าห้อง", "amount_satang": 450000, "category": "housing", "type": "expense"}], "tags": []}
+{"id": "train-020", "text": "ค่าหอ 3,800", "transactions": [{"item": "ค่าหอ", "amount_satang": 380000, "category": "housing", "type": "expense"}], "tags": ["comma"]}
+{"id": "train-021", "text": "ซื้อยาแก้ไข้ 85", "transactions": [{"item": "ซื้อยาแก้ไข้", "amount_satang": 8500, "category": "health", "type": "expense"}], "tags": []}
+{"id": "train-022", "text": "หาหมอฟัน 1200", "transactions": [{"item": "หาหมอฟัน", "amount_satang": 120000, "category": "health", "type": "expense"}], "tags": []}
+{"id": "train-023", "text": "ดูหนัง 240", "transactions": [{"item": "ดูหนัง", "amount_satang": 24000, "category": "entertainment", "type": "expense"}], "tags": []}
+{"id": "train-024", "text": "netflix 419", "transactions": [{"item": "netflix", "amount_satang": 41900, "category": "entertainment", "type": "expense"}], "tags": ["english"]}
+{"id": "train-025", "text": "เติมเกม 100", "transactions": [{"item": "เติมเกม", "amount_satang": 10000, "category": "entertainment", "type": "expense"}], "tags": []}
+{"id": "train-026", "text": "ซื้อหนังสือ 350", "transactions": [{"item": "ซื้อหนังสือ", "amount_satang": 35000, "category": "education", "type": "expense"}], "tags": []}
+{"id": "train-027", "text": "ค่าคอร์สเรียน 2,900", "transactions": [{"item": "ค่าคอร์สเรียน", "amount_satang": 290000, "category": "education", "type": "expense"}], "tags": ["comma"]}
+{"id": "train-028", "text": "ซื้อเสื้อ 390", "transactions": [{"item": "ซื้อเสื้อ", "amount_satang": 39000, "category": "shopping", "type": "expense"}], "tags": []}
+{"id": "train-029", "text": "รองเท้า 1,590", "transactions": [{"item": "รองเท้า", "amount_satang": 159000, "category": "shopping", "type": "expense"}], "tags": ["comma"]}
+{"id": "train-030", "text": "ซื้อของ shopee 459", "transactions": [{"item": "ซื้อของ shopee", "amount_satang": 45900, "category": "shopping", "type": "expense"}], "tags": []}
+{"id": "train-031", "text": "แชมพู 129", "transactions": [{"item": "แชมพู", "amount_satang": 12900, "category": "shopping", "type": "expense"}], "tags": []}
+{"id": "train-032", "text": "รับ เงินเดือน 15000", "transactions": [{"item": "เงินเดือน", "amount_satang": 1500000, "category": "salary", "type": "income"}], "tags": ["income"]}
+{"id": "train-033", "text": "ได้ โบนัส 5000", "transactions": [{"item": "โบนัส", "amount_satang": 500000, "category": "salary", "type": "income"}], "tags": ["income"]}
+{"id": "train-034", "text": "ค่าจ้างพาร์ทไทม์ 1200", "transactions": [{"item": "ค่าจ้างพาร์ทไทม์", "amount_satang": 120000, "category": "salary", "type": "income"}], "tags": ["income"]}
+{"id": "train-035", "text": "ได้อั่งเปา 1000", "transactions": [{"item": "อั่งเปา", "amount_satang": 100000, "category": "gift", "type": "income"}], "tags": ["income"]}
+{"id": "train-036", "text": "ซื้อของขวัญวันเกิดเพื่อน 500", "transactions": [{"item": "ซื้อของขวัญวันเกิดเพื่อน", "amount_satang": 50000, "category": "gift", "type": "expense"}], "tags": []}
+{"id": "train-037", "text": "ทำบุญ 100", "transactions": [{"item": "ทำบุญ", "amount_satang": 10000, "category": "gift", "type": "expense"}], "tags": []}
+{"id": "train-038", "text": "ค่าข้าว 5k", "transactions": [{"item": "ค่าข้าว", "amount_satang": 500000, "category": "food", "type": "expense"}], "tags": ["k_suffix"]}
+{"id": "train-039", "text": "กาแฟ 2 แก้ว แก้วละ 60", "transactions": [{"item": "กาแฟ", "amount_satang": 12000, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
+{"id": "train-040", "text": "ข้าว 50 น้ำ 15", "transactions": [{"item": "ข้าว", "amount_satang": 5000, "category": "food", "type": "expense"}, {"item": "น้ำ", "amount_satang": 1500, "category": "food", "type": "expense"}], "tags": ["multi_item"]}
