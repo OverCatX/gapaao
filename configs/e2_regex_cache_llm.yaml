@@ -1,0 +1,10 @@
+name: e2_regex_cache_llm
+description: Adds an exact-match cache in front of the LLM.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: cache
+  - kind: llm
+    model: gpt-4o-mini
+    prompt: zero_shot
+    output: json_schema

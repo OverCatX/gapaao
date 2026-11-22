@@ -1,0 +1,12 @@
+name: e7_offline
+description: Free stages only. Shows how far regex, cache and vector go without an LLM.
+stages:
+  - kind: regex
+    threshold: 0.9
+  - kind: cache
+  - kind: vector
+    threshold: 0.6
+    neighbours: 5
+    embedding:
+      provider: hashing
+      dimensions: 512
