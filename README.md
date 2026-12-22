@@ -1,8 +1,24 @@
 # BaanBanchi
 
-A tiered pipeline that turns Thai expense messages such as `ค่าข้าว 50`, `ชานม 2 แก้ว แก้วละ 55` or `รับ เงินเดือน 15000` into structured transactions, plus the harness that measures how accurate, fast and cheap each configuration is.
+BaanBanchi turns Thai expense messages into structured transactions. It tries cheap rules first and calls an LLM only when the rules are not confident.
 
-The question it answers: how many LLM calls can cheaper stages remove before accuracy drops?
+**On 144 deliberately difficult messages, this cut LLM calls and tokens by 68% while exact-match accuracy stayed within 1 point of sending everything to the LLM (85.4% vs 86.1%).**
+
+```console
+$ uv run bb parse "ชานม 2 แก้ว แก้วละ 55" --config configs/e7_offline.yaml
+{
+  "decided_by": "regex",
+  "transactions": [
+    {
+      "item": "ชานม",
+      "amount_baht": "110.00",
+      "category": "food",
+      "type": "expense"
+    }
+  ],
+  ...
+}
+```
 
 ## How it works
 
@@ -11,114 +27,101 @@ flowchart LR
     M[Message] --> R[Regex]
     R -- not confident --> C[Cache]
     C -- miss --> V[Vector search]
-    V -- not confident --> L[LLM fallback]
+    V -- not confident --> L[LLM]
     R & C & V & L -- confident --> X[Validate]
-    X --> T[Transactions + trace]
+    X --> T[Transactions]
 ```
-
-Each stage returns transactions with a confidence. The pipeline accepts the first stage whose confidence reaches that stage's threshold and whose output passes validation, and records every attempt with its outcome, latency and token usage.
 
 | Stage | Decides when | Cost |
 | --- | --- | --- |
-| Regex | One clear amount and a known category keyword | Free |
-| Cache | The same normalized message was decided before | Free |
-| Vector | Labeled neighbours agree on the category | Embedding only |
-| LLM | Everything else, with schema-validated output and one retry | Tokens |
+| Regex | There is one clear amount and a known category keyword | Free |
+| Cache | The same message was decided before | Free |
+| Vector | Similar labeled examples agree on the category | Free with the offline embedder |
+| LLM | Nothing cheaper was confident | Tokens |
 
-## Quick start
+The first stage that is confident enough and passes validation wins. Every attempt is logged with its outcome, latency and token usage. Stages are switched on and tuned in YAML, so each experiment is one file in `configs/`.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python 3.12 and the dependencies.
 
 ```bash
+git clone https://github.com/OverCatX/gapaao.git
+cd gapaao
 uv sync
-uv run bb eval --config configs/e7_offline.yaml --split dev    # no API key needed
-
-export OPENAI_API_KEY=...
-uv run bb parse "กาแฟ 2 แก้ว แก้วละ 60" --config configs/e3_tiered.yaml
-uv run bb eval --config configs/e3_tiered.yaml --split dev --llm record
-uv run bb eval --config configs/e3_tiered.yaml --split dev --llm replay
 ```
 
-`--llm record` reuses any response already saved in `recordings/<config>.jsonl` and calls the API only for new requests. `--llm replay` reruns from those recordings with no API key and no cost, and stops with an error if a request was never recorded, so anyone can reproduce a run exactly.
-
-## Experiments
-
-| Config | Question |
-| --- | --- |
-| `e0_llm_only` | Baseline accuracy and cost when every message goes to the LLM |
-| `e1_regex_llm` | How much regex covers, and how precisely |
-| `e2_regex_cache_llm` | What an exact-match cache saves on repeated messages |
-| `e3_tiered` | Whether the vector stage is worth its latency and errors |
-| `bb sweep` on `e3_tiered` | Which vector threshold balances accuracy and LLM call rate |
-| `e5a_few_shot`, `e5b_json_object` | How prompt style and output mode change validity and accuracy |
-| `e6_large_model` | What a larger fallback model buys |
-| `e7_offline` | How far the free stages go with no LLM at all |
-
-Selection rule, fixed before looking at results: pick the cheapest config whose record exact match on `dev` is within 1 point of `e0_llm_only`, then score it once on `test`.
+**Without an API key.** LLM responses are recorded in `recordings/`, so the experiments replay offline:
 
 ```bash
-uv run bb sweep --config configs/e3_tiered.yaml --stage vector --values 0.6,0.7,0.8,0.9 --split dev
+uv run bb parse "ค่าข้าว 50" --config configs/e7_offline.yaml
+uv run bb eval --config configs/e0_llm_only.yaml --split stress
+uv run bb eval --config configs/e1_regex_llm.yaml --split stress
 uv run bb report runs/*/
 ```
 
-Each run writes `runs/<timestamp>-<config>/` with the config snapshot, a manifest (git commit, split and examples dataset versions, LLM mode), per-message predictions with every stage attempt, `metrics.json` and a Markdown report. In replay mode the report states that LLM latency was replayed rather than measured; `bb bench` replays recorded latency so timing stays realistic.
+**With an OpenAI key,** to parse any message with the full pipeline:
 
-`bb eval` refuses to score `train`, and `bb sweep` refuses `train` and `test`, so tuning can only happen on `dev`.
+```bash
+export OPENAI_API_KEY=...
+uv run bb parse "กาแฟ 2 แก้ว แก้วละ 60"
+```
+
+Add `--llm record` to `bb eval` to call the API for anything not recorded yet. `uv run bb --help` lists the other commands.
 
 ## Results
 
-No results yet. The table is generated with `bb report` after the first recorded runs.
+A message counts as correct only if the item, amount, category and type of every transaction all match the label.
 
-## Metrics
+**Stress set: 144 messages** with slang, spelled-out numbers, typos, mixed languages and several items per message.
 
-| Group | Metrics |
-| --- | --- |
-| Accuracy | Record exact match, field recall and precision (amount, category, type, item), category macro-F1, confusion matrix, exact match per tag |
-| Stages | Coverage and precision per stage, outcome counts |
-| Performance | Latency p50 / p95 / p99 per stage and overall, throughput from `bb bench` |
-| Cost | LLM call rate, tokens per message, USD per 1,000 messages when `configs/pricing.yaml` lists the model |
+| Pipeline | Correct | LLM calls | Tokens |
+| --- | --- | --- | --- |
+| LLM only (`e0`) | 124 (86.1%) | 144 | 80,769 |
+| **Regex, then LLM (`e1`)** | **123 (85.4%)** | **46** | **25,683** |
+| All four stages (`e3`) | 124 (86.1%) | 46 | 25,663 |
+| All four stages, few-shot prompt (`e5a`) | 131 (91.0%) | 46 | 42,367 |
+| All four stages, larger model (`e6`) | 131 (91.0%) | 47 | 26,321 |
+| No LLM (`e7`) | 87 (60.4%) | 0 | 0 |
 
-Cost is only reported when every model used has a price, so a missing price shows as `n/a` instead of an understated number. Prices change, so the file is not committed with values; create it from the provider's pricing page:
+The LLM is `gpt-4o-mini`, except `gpt-4o` in `e6`. Its median response time was about 1.2 s. Regex settled 98 of the 144 messages, each in under 1 ms.
 
-```yaml
-as_of: 2026-11-22
-chat:
-  gpt-4o-mini: {input_per_million: 0.0, output_per_million: 0.0}
-embedding:
-  text-embedding-3-small: {per_million: 0.0}
-```
+**Held-out test set: 30 everyday messages**
 
-## Regression gate
+| Pipeline | Correct | LLM calls | Tokens |
+| --- | --- | --- | --- |
+| LLM only (`e0`) | 25 (83.3%) | 30 | 16,840 |
+| **Regex, then LLM (`e1`)** | **30 (100%)** | **11** | **6,236** |
 
-CI replays every config that has a committed baseline in `baselines/` and fails if record exact match, amount recall, category recall or category macro-F1 drops by more than 1 point. A baseline stores the split and dataset versions it was measured on, and a comparison against different data is refused rather than silently passed. `e7_offline` is gated from the start; add LLM configs once their recordings exist.
+What I take from this:
 
-```bash
-uv run bb eval --config configs/e3_tiered.yaml --split dev --llm record \
-  --save-baseline baselines/e3_tiered.json
-git add recordings/e3_tiered.jsonl baselines/e3_tiered.json
-```
+- **Regex does most of the work.** The cache and vector stages barely changed the result on this data, so `e1` is the simplest pipeline worth using.
+- **The LLM is not a safe default for amounts.** It rounded `2,345.75` to `2,346` and invented an amount for a message that had none.
+- **Most remaining errors are in the item text,** such as leaving "2 แก้ว" in the item name, rather than in the money.
 
-## Data
+### Limits
 
-`data/gold` holds a small seed set (40 train, 30 dev, 30 test) to exercise the harness. It is not large enough to report results from; grow it to 300–500 messages following [docs/labeling.md](docs/labeling.md) before publishing numbers. Refresh the baselines whenever the dataset changes.
-
-`train` feeds the vector index and few-shot examples, `dev` is for tuning and `test` is scored once per final config, so no stage is ever evaluated on its own examples.
+- All messages are synthetic and the sets are small, so gaps of a few messages are not conclusive.
+- The stress set was used for development. `e1` first scored 120 (83.3%); its errors exposed a bug that read `พันสอง` (1,200) as 1,002, and the table shows the result after the fix.
+- 17 stress messages closely resemble training examples. This can favor `e3`, `e5a`, `e6` and `e7`, which use those examples; `e0` and `e1` do not.
 
 ## Development
 
 ```bash
-uv run ruff format && uv run ruff check && uv run mypy && uv run pytest
+uv run ruff format --check && uv run ruff check && uv run mypy && uv run pytest
 ```
+
+CI runs these checks, then replays the configs that have a file in `baselines/` and fails if accuracy drops by more than 1 point.
 
 ```
 src/baanbanchi/
-  domain/      Transaction, Category, text normalization
-  pipeline/    Stage protocol, tiered pipeline, validation, result trace
-  parsing/     Thai amounts and number words, keyword lexicon, item extraction
-  stages/      regex, cache, vector, llm
-  llm/         client protocol, OpenAI client, record/replay, prompts, output schema
-  embedding/   embedder protocol, hashing and OpenAI embedders, vector index
-  eval/        dataset, alignment, metrics, pricing, run store, reports, regression
-  factory.py   builds a pipeline from a config
-  workspace.py loads data, builds pipelines, runs evaluations and benchmarks
-  bench.py     concurrent latency and throughput measurement
-  cli.py       bb parse | eval | sweep | bench | report
+  parsing/    Thai amounts, number words, keywords
+  stages/     regex, cache, vector, llm
+  pipeline/   runs stages in order and validates output
+  llm/        OpenAI client, prompts, record and replay
+  embedding/  embedders and vector index
+  eval/       datasets, metrics, reports, regression checks
+  cli.py      the bb command
 ```
+
+Labels follow [docs/labeling.md](docs/labeling.md).
