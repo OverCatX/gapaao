@@ -34,12 +34,35 @@ from baanbanchi.parsing import THAI_NUMBER_WORDS, parse_thai_number
         ("สองล้านห้าแสน", 2_500_000),
         ("สิบล้าน", 10_000_000),
         ("ร้อยล้าน", 100_000_000),
-        ("หนึ่งล้านหนึ่ง", 1_000_001),
+        ("หนึ่งล้านเอ็ด", 1_000_001),
         ("ล้านล้าน", 1_000_000_000_000),
         ("  ห้าสิบ  ", 50),
     ],
 )
 def test_parses_thai_number_words(words: str, expected: int) -> None:
+    assert parse_thai_number(words) == expected
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [
+        ("พันสอง", 1_200),
+        ("สามพันห้า", 3_500),
+        ("หมื่นสอง", 12_000),
+        ("สองหมื่นห้า", 25_000),
+        ("แสนแปด", 180_000),
+        ("ล้านห้า", 1_500_000),
+        ("สองล้านห้า", 2_500_000),
+        ("สองหมื่นสามพันห้า", 23_500),
+        ("สองล้านสามแสนห้า", 2_350_000),
+        ("พันสองร้อยห้า", 1_205),
+        ("พันเอ็ด", 1_001),
+        ("สองร้อยห้า", 205),
+    ],
+)
+def test_trailing_digit_after_a_thousand_or_more_counts_the_next_place_down(
+    words: str, expected: int
+) -> None:
     assert parse_thai_number(words) == expected
 
 
@@ -59,6 +82,8 @@ def test_parses_thai_number_words(words: str, expected: int) -> None:
         pytest.param("ห้าห้า", id="two-digits-in-a-row"),
         pytest.param("สิบร้อย", id="multipliers-ascending"),
         pytest.param("ร้อยร้อย", id="multiplier-repeated"),
+        pytest.param("พันหนึ่ง", id="ambiguous-one-after-thousand"),
+        pytest.param("ล้านหนึ่ง", id="ambiguous-one-after-million"),
         pytest.param("สองล้านแสนร้อยพันสิบ", id="disordered-after-million"),
     ],
 )
