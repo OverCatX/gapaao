@@ -30,7 +30,8 @@ _MAGNITUDES: Mapping[str, int] = MappingProxyType(
     {"k": 1_000, "ร้อย": 100, "พัน": 1_000, "หมื่น": 10_000, "แสน": 100_000, "ล้าน": 1_000_000}
 )
 
-_THAI_MAGNITUDE = rf"(?:ร้อย|พัน|หมื่น|แสน|ล้าน)(?={PRICE_MARK}|{WORD_ENDS})"
+_APPROXIMATELY = "กว่า"
+_THAI_MAGNITUDE = rf"(?:ร้อย|พัน|หมื่น|แสน|ล้าน)(?={PRICE_MARK}|{_APPROXIMATELY}|{WORD_ENDS})"
 _MAGNITUDE = rf"(?:k|{_THAI_MAGNITUDE})"
 # Digits glued to latin letters, separators or other digits belong to codes, dates, times,
 # phone numbers or brands (a4, 5/11, 14:30, 081-234-5678, 7-11), never to an amount.

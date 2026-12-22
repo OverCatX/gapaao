@@ -31,6 +31,8 @@ _MILLION = 1_000_000
 _TENS_ONLY_DIGIT = "ยี่"
 _TENS_MULTIPLIER = "สิบ"
 _TRAILING_ONLY_DIGIT = "เอ็ด"
+_AMBIGUOUS_SHORTHAND_DIGIT = "หนึ่ง"
+_SMALLEST_SHORTHAND_MULTIPLIER = 1_000
 
 THAI_NUMBER_WORDS: tuple[str, ...] = tuple(
     sorted([*_DIGIT_VALUES, *_MULTIPLIER_VALUES, _MILLION_WORD], key=len, reverse=True)
@@ -64,7 +66,8 @@ def _parse_with_millions(words: Sequence[str]) -> int | None:
         if group_value is None:
             return None
         total = (total + group_value) * _MILLION
-    remainder = _parse_below_million(groups[-1]) if groups[-1] else 0
+    follows_million = len(groups) > 1
+    remainder = _parse_below_million(groups[-1], follows_million=follows_million)
     if remainder is None:
         return None
     return total + remainder
@@ -85,7 +88,7 @@ def _implicit_group_value(total_so_far: int) -> int:
     return 0 if total_so_far else 1
 
 
-def _parse_below_million(words: Sequence[str]) -> int | None:
+def _parse_below_million(words: Sequence[str], *, follows_million: bool = False) -> int | None:
     total = 0
     pending_digit: str | None = None
     previous_multiplier = _MILLION
@@ -101,11 +104,25 @@ def _parse_below_million(words: Sequence[str]) -> int | None:
         total += _digit_value(pending_digit) * multiplier
         previous_multiplier = multiplier
         pending_digit = None
-    if pending_digit is not None:
-        if not _digit_fits_units(pending_digit, has_higher_places=total > 0):
-            return None
-        total += _DIGIT_VALUES[pending_digit]
-    return total
+    if pending_digit is None:
+        return total
+    has_higher_places = follows_million or total > 0
+    trailing = _trailing_digit_value(pending_digit, previous_multiplier if has_higher_places else 1)
+    return None if trailing is None else total + trailing
+
+
+def _trailing_digit_value(digit: str, previous_multiplier: int) -> int | None:
+    if digit == _TENS_ONLY_DIGIT:
+        return None
+    if digit == _TRAILING_ONLY_DIGIT:
+        return _DIGIT_VALUES[digit] if previous_multiplier > 1 else None
+    if previous_multiplier < _SMALLEST_SHORTHAND_MULTIPLIER:
+        return _DIGIT_VALUES[digit]
+    # Spoken shorthand: พันสอง is 1,200, not 1,002. พันหนึ่ง can mean 1,000 or 1,100, so it is
+    # rejected and left to a later stage.
+    if digit == _AMBIGUOUS_SHORTHAND_DIGIT:
+        return None
+    return _DIGIT_VALUES[digit] * previous_multiplier // 10
 
 
 def _digit_value(digit: str | None) -> int:
@@ -116,9 +133,3 @@ def _digit_fits_multiplier(digit: str | None, multiplier: str) -> bool:
     if digit == _TRAILING_ONLY_DIGIT:
         return False
     return digit != _TENS_ONLY_DIGIT or multiplier == _TENS_MULTIPLIER
-
-
-def _digit_fits_units(digit: str, *, has_higher_places: bool) -> bool:
-    if digit == _TENS_ONLY_DIGIT:
-        return False
-    return digit != _TRAILING_ONLY_DIGIT or has_higher_places

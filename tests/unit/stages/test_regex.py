@@ -222,3 +222,10 @@ def test_regressions_from_review(
 )
 def test_abstains_on_messages_it_cannot_parse(stage: RegexStage, text: str) -> None:
     assert isinstance(stage.run(text), Abstention)
+
+
+def test_approximate_amounts_keep_the_magnitude_and_a_clean_item(stage: RegexStage) -> None:
+    output = decided(stage.run("ค่าข้าว 2 พันกว่า"))
+
+    assert output is not None
+    assert output.transactions == (Transaction("ค่าข้าว", 200_000, Category.FOOD, EXPENSE),)
