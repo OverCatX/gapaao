@@ -217,7 +217,7 @@ class Workspace:
                 )
             return
         try:
-            len(RecordingStore(recordings))  # loads eagerly so a bad file fails before any run
+            RecordingStore(recordings).load()
         except ValueError as error:
             message = f"{error}; fix or delete it, then run with --llm record"
             raise RecordingsError(message) from error

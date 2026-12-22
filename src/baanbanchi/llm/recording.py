@@ -34,6 +34,11 @@ class RecordingStore:
     def path(self) -> Path:
         return self._path
 
+    def load(self) -> None:
+        """Reads the file now, so a malformed one fails before a run starts rather than midway."""
+        with self._lock:
+            self._loaded()
+
     def get(self, fingerprint: str) -> LLMResponse | None:
         with self._lock:
             return self._loaded().get(fingerprint)
