@@ -11,7 +11,8 @@ from baanbanchi.eval import Dataset, GoldExample, load_dataset
 ROOT = Path(__file__).parents[2]
 DATA = ROOT / "data" / "gold"
 LABELING_GUIDE = ROOT / "docs" / "labeling.md"
-SPLITS = ("train", "dev", "test")
+DISJOINT_SPLITS = ("train", "dev", "test")
+ALL_SPLITS = (*DISJOINT_SPLITS, "stress")
 NEAR_DUPLICATE_SIMILARITY = 0.9
 
 # Near-duplicates usually differ only in the amount, the currency or the spacing,
@@ -25,14 +26,14 @@ CrossSplitPair = tuple[GoldExample, GoldExample]
 
 @pytest.fixture(scope="module")
 def splits() -> dict[str, Dataset]:
-    return {split: load_dataset(DATA / f"{split}.jsonl", name=split) for split in SPLITS}
+    return {split: load_dataset(DATA / f"{split}.jsonl", name=split) for split in ALL_SPLITS}
 
 
 @pytest.fixture(scope="module")
 def cross_split_pairs(splits: dict[str, Dataset]) -> list[CrossSplitPair]:
     return [
         (first, second)
-        for left, right in itertools.combinations(splits.values(), 2)
+        for left, right in itertools.combinations([splits[name] for name in DISJOINT_SPLITS], 2)
         for first in left.examples
         for second in right.examples
     ]

@@ -4,7 +4,7 @@ Every number in the README comes from these labels, so every rule here is applie
 
 ## Format
 
-`data/gold/{train,dev,test}.jsonl`, one message per line:
+`data/gold/{train,dev,test,stress}.jsonl`, one message per line:
 
 ```json
 {"id": "dev-004", "text": "ชานม 2 แก้ว แก้วละ 55", "transactions": [{"item": "ชานม", "amount_satang": 11000, "category": "food", "type": "expense"}], "tags": ["quantity_price"]}
@@ -16,9 +16,10 @@ Every number in the README comes from these labels, so every rule here is applie
 | --- | --- | --- |
 | `train` | Vector index and few-shot examples | Never scored |
 | `dev` | Tuning thresholds, prompts and lexicon | Score as often as needed |
-| `test` | The numbers that go into the README and CV | Score once per final config |
+| `test` | Held-out results | Score once per final config |
+| `stress` | Hard cases: slang, number words, typos, mixed languages | Score as often as needed; treat it as development data |
 
-A message, or a near-duplicate of it, appears in only one split. `tests/unit/test_data.py` enforces this: it compares texts with amounts, currency and spacing removed and treats a similarity of 0.9 or more as a duplicate.
+A message, or a near-duplicate of it, appears in only one of `train`, `dev` and `test`; `stress` contains some variants of messages from the other splits. `tests/unit/test_data.py` enforces this: it compares texts with amounts, currency and spacing removed and treats a similarity of 0.9 or more as a duplicate.
 
 ## Fields
 
